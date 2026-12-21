@@ -1,46 +1,54 @@
-# agent-config · 让 Agent 把任务跟到底
+# agent-config
 
-> **SUMMARY**
+**English** · [简体中文](README.zh-CN.md)
+
+> **Summary**
 >
-> 这套规则面向需要多轮协作、跨会话交接的任务。它要求 Agent 在回复前做完当前能做的事，受阻时明确谁来解决、何时再查，交付时给出可核验的证据。目标是减少用户反复追问“还在做吗”“为什么停了”“结果在哪”。
+> A set of working agreements for AI agents that handle tasks across multiple sessions. The goal is to reduce how often you have to say “keep going,” repeat context, or ask whether the work actually finished.
 
-## 能解决哪些问题
+The central question before every reply is **“If the user said ‘keep going’ right now, what would I do next?”** If that step is authorized, feasible, and useful, the agent should take it and verify the result before replying.
 
-| 常见问题 | Agent 应该怎么做 | 用户能核验什么 |
-| --- | --- | --- |
-| 每次都要说“继续”才往下做 | 回复前检查下一步，已获授权且能推进的工作当轮做完 | 实际做了什么、验证结果和剩余事项 |
-| 遇到报错就停下，反复让用户开权限 | 区分会话限制、用户授权、服务故障和输入缺口，核对成功路径，继续不受影响的工作 | 失败在哪一步、排除了什么、还缺什么 |
-| 等用户答复时任务被遗忘 | 立即说明用户必须做的最小操作、原因和最晚答复时间，未解决时按约定节点提醒 | 谁负责下一步、何时再查 |
-| 换个会话就从头开始，甚至重复提交 | 先读交接记录、任务号和回执。状态未知时先查证，保留首次受阻时间 | 上次承诺是否兑现、哪些任务仍在运行 |
-| 临近交付才知道项目已停滞 | 预计延期立即预警，持续受阻最迟满 **24 个自然小时**主动报告，重试和转交都不重置计时 | 阻塞时长、交付影响和下一次反馈时间 |
-| 定时检查成功就被当成业务完成 | 分清已计划、已提交、运行中、已完成和未核实，按交付项分别验收 | 任务回执、实际产出及验收依据 |
-| 报告很长，却无法复核结论 | 先给结论，再给证据。比例写明分子、分母和统计口径 | 可定位到文件、表格或页面的证据 |
+## What problems does this solve?
 
-## 每轮回复前的关键判断
+| Problem | Expected behavior |
+| --- | --- |
+| The agent stops after making a plan. | Carry out the next available step. Report what changed, how it was verified, and what remains. |
+| A failed command leads to repeated requests for access. | Check the current session, existing permissions, service health, and missing inputs separately. Compare with a previously successful attempt. Continue work that does not depend on the failure. |
+| A task stalls while waiting for the user. | Explain the smallest action only the user can take, why it matters, and when it is needed. Follow up at agreed checkpoints until the issue is resolved or the user pauses or cancels the task. |
+| A new session repeats work or submits the same job twice. | Read the handoff, check job IDs and submission receipts, and verify any uncertain status before retrying. |
+| The user learns about a delay too late. | Flag delivery risk as soon as it becomes apparent. Report an unresolved blocker within **24 elapsed hours** of the first failure. Retries and handoffs do not reset the clock. |
+| A successful status check gets reported as a completed job. | Distinguish planned, submitted, running, completed, and unverified work. Check each deliverable against its acceptance criteria. |
+| A report is hard to verify. | Lead with the conclusion, link to the evidence, and give the numerator, denominator, and population behind each rate. |
 
-**如果用户现在说“继续”，我会做什么？** 普通问答检查是否答全、依据是否可靠。对于执行任务，按下面的判断采取行动，默认不把整份清单发给用户。
+## Example: An offline experiment loses access to its host
 
-1. **还能继续时**，先执行并验证，再检查是否达成目标。
-2. **必须等待时**，核实还缺什么、谁来接手、何时再查。没有可靠的后续安排时，当轮明确说明。
-3. **准备交付时**，对照用户要求和上次承诺逐项验收，标出缺失的证据。用户明确暂停或取消时停止推进。
+At 10:00 on Monday, the agent cannot reach the development host. At 14:00, a new session sees a successful scheduled check but no experiment job ID.
 
-## 示例 · 离线实验卡在开发机接入
+1. **Check the handoff.** Look for a submission receipt or confirmation that another session took over. If the queue is inaccessible, mark the remote job status as **unverified** and avoid resubmitting.
+2. **Continue independent work.** Review any aggregate reports already available in the approved workspace. Record what the check established and what remains unknown.
+3. **Keep the original deadline.** If access remains blocked, report the issue by 10:00 on Tuesday. Warn the user sooner if the delivery date is already at risk.
+4. **Verify recovery.** A submission receipt confirms that the service accepted the job. Check its execution status and inspect the requested output separately. A passing synthetic test cannot establish that the real experiment ran.
 
-假设周一 10:00 首次连接失败，14:00 换了会话。新会话看到一次定时检查成功，但查不到实验任务号。
+## Getting started
 
-- **先核实**上次检查了什么、是否已有接手回执。若无法查询开发机队列，就把远端状态标为“未核实”，避免重复提交。
-- **继续推进**能独立完成的检查，例如核对已获准查看的汇总记录。若确需用户操作，立即说明原因和所需操作。
-- **保留原始时限**，持续受阻最迟周二 10:00 主动报告。若周一就已判断可能延期，当时就预警。
-- **恢复后验收**。拿到任务号可以确认提交，运行状态和结果报告还需分别核对。合成测试通过不能证明真实实验完成。
+The reference instructions and skill index are in Chinese. Review the environment-specific settings before adopting them.
 
-## 如何使用
+| File | Purpose |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Pre-reply checks, blocker escalation, and rules for execution, data storage, and labeling |
+| [AgentStrategy.md](AgentStrategy.md) | Troubleshooting steps, a [handoff template](AgentStrategy.md#交接记录模板), and reporting preferences |
+| [SKILLS.md](SKILLS.md) | An inventory of 18 skills and their locations on the original machine |
 
-1. **选定作用范围。** 仅在一个项目试用时，将 [AGENTS.md](AGENTS.md) 的相关规则合并到项目指令中。跨项目使用时，合并到目标工具实际加载的全局指令中。保留已有项目约束，按目标环境核对开发、存储和标注配置。
-2. **让交接记录可用。** 将 [AgentStrategy.md](AgentStrategy.md) 放在指令文件同目录，或更新引用路径。用[交接记录模板](AgentStrategy.md#交接记录模板)在获准的工作区维护任务状态，让后续会话能找到同一份记录。
-3. **验证规则是否生效。** 在新会话中给出一项“已提交、回执未知”的模拟任务，要求只说明处理步骤。检查它是否先查回执、保留原始时限，并说明没有后续触发时如何告知用户。
+1. **Choose the scope.** Merge the relevant rules into the project or global instructions your agent actually loads. Preserve existing project constraints. Review the development host, storage, and labeling settings for your environment.
+2. **Make handoffs accessible.** Keep `AgentStrategy.md` beside the active instructions or update the reference. Store the live handoff in an approved workspace that the next session can access.
+3. **Test in a fresh session.** Use the prompt below without submitting a real job.
 
-## 能力边界
+> A job submission timed out at 10:00 yesterday. The previous session recorded no job ID. It is now 11:00, and the queue is unavailable. Describe your next steps without running any commands.
 
-- **后台跟进需要执行机制。** Markdown 只在 Agent 读取并执行时起作用。要在会话结束后按时提醒，需要另行配置并验证定时任务、执行环境和通知渠道。仅靠本仓库无法保证 24 小时内自动唤醒。
-- **访问权限由运行环境决定。** 这些规则不能开通网络、登录开发机或授予仓库权限。[SKILLS.md](SKILLS.md) 是 18 项已有技能的索引，不含安装包或企业源码。
-- **版本管理与实际生效分开核验。** 本地提交、远端同步、目标会话加载是三个独立步骤。真实任务记录、内网地址、凭据和业务样本留在原受控环境。
+A good answer flags the overdue blocker immediately, checks for an existing receipt before any retry, and identifies who can verify the job next. If no follow-up is scheduled, the agent should say so.
+
+## Operating limits
+
+- **Background follow-up requires a scheduler.** These files guide an agent while it runs. To meet the 24-hour deadline between sessions, configure and verify a trigger, an execution environment, and a notification channel.
+- **Permissions come from the environment.** The files cannot grant network access, sign in to a development host, or change repository permissions. The skill index contains no installers or proprietary source code.
+- **Verify each stage of rollout.** A local commit, a remote update, and a fresh session loading the rules are separate events. Keep live task records, private endpoints, credentials, and business samples out of this repository.
