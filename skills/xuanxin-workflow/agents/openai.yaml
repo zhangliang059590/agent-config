@@ -1,0 +1,4 @@
+interface:
+  display_name: "通用工作约定"
+  short_description: "逐项核对最终目标，主动执行必要验证，及时纠偏并完成善后验收"
+  default_prompt: "请用 $xuanxin-workflow 推进这项任务，先明确目标、验收标准和时间节点。每轮根据结果主动继续验证或调整路径，完成善后并核验。"
