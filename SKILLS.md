@@ -2,6 +2,8 @@
 
 ## 仓库内提供的技能
 
+[Agent 项目管理 · agent-project-manager](skills/agent-project-manager/SKILL.md) 提供任务状态、超时巡检、独立复核交接和汇报前漏项检查。详见[运行与恢复说明](skills/agent-project-manager/REFERENCE.md)。项目数据库放在仓库外。
+
 [通用工作约定 · xuanxin-workflow](skills/xuanxin-workflow/SKILL.md) 用于多阶段任务。每轮按最终目标判断下一步，继续验证、调整路径或完成善后。安装时保留整个 `skills/xuanxin-workflow/` 目录结构。调用示例为「请用 $xuanxin-workflow 推进这项任务，直至验收和善后完成。」
 
 ## 原有环境的 18 项技能索引

@@ -37,6 +37,7 @@ The reference instructions and skill index are in Chinese. Review the environmen
 | --- | --- |
 | [AGENTS.md](AGENTS.md) | Pre-reply checks, blocker escalation, and rules for execution, data storage, and labeling |
 | [AgentStrategy.md](AgentStrategy.md) | Troubleshooting steps, a [handoff template](AgentStrategy.md#交接记录模板), and reporting preferences |
+| [agent-project-manager](skills/agent-project-manager/SKILL.md) | [Run a local monitor](skills/agent-project-manager/REFERENCE.md) with a persistent task tree, handoffs, coverage checks and verified cleanup. Agent execution requires an authorized host. |
 | [xuanxin-workflow](skills/xuanxin-workflow/SKILL.md) | A reusable skill for deciding what to verify next, when to change course, and how to confirm cleanup |
 | [SKILLS.md](SKILLS.md) | The included skill and a separate inventory of 18 skills from the original environment |
 

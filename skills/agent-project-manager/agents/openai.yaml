@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent 项目管理"
+  short_description: "持久化任务与验收条件，检查遗漏、超时、重复交接和未释放资源"
+  default_prompt: "使用 $agent-project-manager 接管项目，核对目标和授权，检查未完成事项并执行下一步。"

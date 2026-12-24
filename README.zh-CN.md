@@ -37,6 +37,8 @@
 
 ## 如何使用
 
+[Agent 项目管理](skills/agent-project-manager/SKILL.md) 支持跨会话恢复、任务巡检、汇报查漏和结项核验。参见[安装与示例](skills/agent-project-manager/REFERENCE.md)。本地巡检只生成待办，执行和通知由获准的宿主接管。
+
 仓库提供 [xuanxin-workflow](skills/xuanxin-workflow/SKILL.md) 通用工作技能。每次获得结果后，Agent 会根据最终目标继续验证、调整路径或完成善后。[技能索引](SKILLS.md) 说明了如何使用。
 
 1. **选定作用范围。** 仅在一个项目试用时，将 [AGENTS.md](AGENTS.md) 的相关规则合并到项目指令中。跨项目使用时，合并到目标工具实际加载的全局指令中。保留已有项目约束，按目标环境核对开发、存储和标注配置。
